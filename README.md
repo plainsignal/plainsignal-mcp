@@ -1,190 +1,159 @@
-# PlainSignal MCP Server
+# PlainSignal MCP
 
-This is a Model Context Protocol (MCP) server implementation for PlainSignal analytics data. It provides tools for retrieving analytics reports and metrics through the MCP protocol.
+Ask your AI assistant how your website is doing. PlainSignal's MCP server answers from your
+[PlainSignal](https://plainsignal.com) analytics: visitors, page views, bounce rate and visit
+duration, the top pages, referrers, campaigns, devices and countries, e-commerce sales, the
+checkout funnel and bot traffic. It can also show your usage, add a website and export a month of
+raw events.
 
-## Setup
-
-### Installation
-
-#### From npm (recommended)
-
-```bash
-# Install globally
-npm install -g @plainsignal/plainsignal-mcp
-
-# Or install locally in your project
-npm install @plainsignal/plainsignal-mcp
+```text
+https://mcp.plainsignal.com/mcp
 ```
 
-#### From source
+It is a hosted, remote server (Streamable HTTP). There is nothing to install or run, and no API
+key to paste: the first request answers 401, your client discovers the OAuth endpoints, registers
+itself, and you sign in with your PlainSignal account. The server sees only the websites your
+account can see.
 
-1. Clone this repository
-2. Install dependencies:
+This repository holds the plugins and listings that point clients at that server. It is listed
+on the [official MCP Registry](https://registry.modelcontextprotocol.io) as
+`io.github.plainsignal/plainsignal`.
 
-```bash
-npm install
+## Connect
+
+### Claude Code
+
+Install the plugin, which adds the server and a `plainsignal` skill:
+
+```text
+/plugin marketplace add plainsignal/plainsignal-mcp
+/plugin install plainsignal@plainsignal
 ```
 
-This project uses ES modules instead of CommonJS. Make sure you're using a Node.js version that supports ES modules (Node.js 14+).
+Or add only the server:
 
-## Usage
-
-### When installed from npm
-
-```bash
-# If installed globally
-plainsignal-mcp --token <your_access_token>
-
-# If installed locally
-npx plainsignal-mcp --token <your_access_token>
-
-# Or using an environment variable
-export PLAINSIGNAL_TOKEN=<your_access_token>
-plainsignal-mcp
+```sh
+claude mcp add --transport http plainsignal https://mcp.plainsignal.com/mcp
 ```
 
-### When using from source
+Then run `/mcp` and sign in.
 
-Run the server with your access token:
+### Claude and Claude Desktop
 
-```bash
-node src/index.js --token <your_access_token>
+**Settings → Connectors → Add custom connector**, with the URL
+`https://mcp.plainsignal.com/mcp`.
 
-# Or using an environment variable
-export PLAINSIGNAL_TOKEN=<your_access_token>
-node src/index.js
+### Codex
+
+```sh
+codex plugin marketplace add plainsignal/plainsignal-mcp
+codex plugin add plainsignal@plainsignal
 ```
 
-You can also specify a custom API base URL:
+Or add only the server:
 
-```bash
-node src/index.js --token <your_access_token> --api-base-url <api_base_url>
+```sh
+codex mcp add plainsignal --url https://mcp.plainsignal.com/mcp
 ```
 
-Or use the short format:
+### Cursor
 
-```bash
-node src/index.js -t <your_access_token> -u <api_base_url>
+[Add to Cursor](cursor://anysphere.cursor-deeplink/mcp/install?name=plainsignal&config=eyJ1cmwiOiJodHRwczovL21jcC5wbGFpbnNpZ25hbC5jb20vbWNwIn0=),
+or import this repository as a team marketplace to get the plugin with its skill and rule. Then
+open **Cursor Settings → Tools & MCP** and select **Connect** next to `plainsignal`.
+
+### Gemini CLI
+
+```sh
+gemini extensions install https://github.com/plainsignal/plainsignal-mcp
 ```
 
-Alternatively, set the access token and API base URL as environment variables and use the test script:
+Then run `/mcp auth plainsignal` to sign in.
 
-```bash
-export PLAINSIGNAL_TOKEN=your_access_token
-export API_BASE_URL=https://app.plainsignal.com/api/v1
-./test.sh
+### VS Code
+
+```sh
+code --add-mcp '{"name":"plainsignal","type":"http","url":"https://mcp.plainsignal.com/mcp"}'
 ```
 
-By default, the server connects to `https://app.plainsignal.com/api/v1`.
+### Any other client
 
-## MCP Server configs
+Add a remote MCP server with the URL `https://mcp.plainsignal.com/mcp` and the Streamable HTTP
+transport. A client that does not support OAuth can sign in through a bridge such as
+[`mcp-remote`](https://www.npmjs.com/package/mcp-remote):
 
-### Claude Desktop
-
-Add this snippet to your `claude_desktop_config.json`:
-
-```
+```json
 {
   "mcpServers": {
     "plainsignal": {
-      "command": "npx -y @plainsignal/plainsignal-mcp",
-      "env": {
-        "PLAINSIGNAL_TOKEN": "<YOUR_PLAINSIGNAL_TOKEN>"
-      }
+      "command": "npx",
+      "args": ["-y", "mcp-remote", "https://mcp.plainsignal.com/mcp"]
     }
   }
 }
 ```
 
-## Available Tools
+## Try it
 
-The server provides the following tools:
-
-### getReport
-
-Retrieves an analytics report for a specified domain and time period.
-
-Parameters:
-- `organizationID`: Organization ID
-- `domainID`: Domain ID
-- `periodFrom`: Report start datetime in RFC3339 format
-- `periodTo`: Report end datetime in RFC3339 format
-- `periodSelection`: Period type (m: month, y: year, d: day)
-- `aggregationWindow`: Data aggregation window (h: hour, d: day)
-- `filters`: (Optional) List of filters as key-value pairs
-
-### getSubReport
-
-Retrieves detailed metrics for a specific aspect of analytics data.
-
-Parameters:
-- `organizationID`: Organization ID
-- `domainID`: Domain ID
-- `periodFrom`: Report start datetime in RFC3339 format
-- `periodTo`: Report end datetime in RFC3339 format
-- `periodSelection`: Period type (m: month, y: year, d: day)
-- `aggregationWindow`: Data aggregation window (h: hour, d: day)
-- `subReportType`: Type of report (1: page, 2: entry page, etc.)
-- `filters`: (Optional) List of filters as key-values pairs
-- `pagination`: (Optional) Pagination controls with limit and offset
-
-## API Reference
-
-This server communicates with the PlainSignal API. By default, it connects to `https://app.plainsignal.com/api/v1`, but you can configure the API endpoint in several ways:
-
-1. Use the `--api-base-url` command line option:
-   ```bash
-   node src/index.js --token <your_token> --api-base-url https://app.plainsignal.com/api/v1
-   ```
-
-2. Set the `API_BASE_URL` environment variable:
-   ```bash
-   export API_BASE_URL=https://app.plainsignal.com/api/v1
-   ```
-
-3. Pass a custom API base URL to the constructor when instantiating the server programmatically:
-   ```javascript
-   const server = new PlainSignalStdioServer(token, 'https://app.plainsignal.com/api/v1');
-   ```
-
-## For Developers
-
-The server is implemented using the MCP SDK and communicates over STDIO.
-
-## Examples
-
-An example client is provided to demonstrate how to use the MCP server:
-
-```bash
-# Set your access token
-export PLAINSIGNAL_TOKEN=your_access_token
-
-# Run the example client
-npm run example
+```text
+How did my website do last week compared with the week before?
+Which referrers sent the most visitors this month?
+Which pages do visitors from Germany open most?
+Show my top products by revenue last month.
+How many events did my organization use in November?
 ```
 
-Or run the resources example client:
+## Tools
 
-```bash
-# Set your access token
-export PLAINSIGNAL_TOKEN=your_access_token
+| Tool | What it does |
+| --- | --- |
+| `whoAmI` | The signed-in user, their organizations and what their role allows |
+| `listDomains` | Every website the user can see, with the ids the other tools need and its timezone |
+| `getDomain` | One website: name, timezone, data region and whether subdomains are tracked |
+| `createDomain` | Adds a website to an organization |
+| `queryAnalytics` | The overview for a period: visitors, page views, bounce rate, visit duration and the top lists |
+| `getBreakdown` | Page views broken down by one dimension, such as page, referrer, country or campaign |
+| `getReport` | The sales, checkout behavior or bot traffic report |
+| `listUsages` | Events counted per website and day in a billing month |
+| `createExport` | Starts an export of a month of raw events |
+| `listExports` | Exports and their status |
+| `getExportDownloadUrl` | The download link of a finished export |
 
-# Run the resources example client
-npm run resources-example
+Every tool but `createDomain` and `createExport` only reads. The server also serves a
+`plainsignal` skill with worked examples at `skill://plainsignal/SKILL.md`.
+
+## What is in this repository
+
+| Path | What it is |
+| --- | --- |
+| `server.json` | The MCP Registry entry |
+| `plugin/claude/` | Claude Code plugin, listed by `.claude-plugin/marketplace.json` |
+| `plugin/codex/` | Codex plugin, listed by `.agents/plugins/marketplace.json` |
+| `plugin/cursor/` | Cursor plugin, listed by `.cursor-plugin/marketplace.json` |
+| `gemini-extension.json`, `plugin/gemini/` | Gemini CLI extension; Gemini reads the manifest from the repository root |
+
+Every plugin connects to the same URL, and the Claude, Codex and Cursor plugins carry the same
+skill. CI checks both, and validates `server.json` with the registry's publisher.
+
+## Releasing
+
+Bump `version` in the manifest you changed. To update the registry entry, push a tag:
+
+```sh
+git tag v1.0.1
+git push origin v1.0.1
 ```
 
-The example client demonstrates:
-1. Connecting to the MCP server
-2. Listing available tools
-3. Calling the `getReport` tool with sample parameters
-4. Processing and displaying the results
+The tag's version is written into `server.json`, which is then published to the MCP Registry
+with GitHub's OIDC login, which grants the `io.github.plainsignal/*` namespace.
 
-The resources example client demonstrates:
-1. Connecting to the MCP server
-2. Listing available resources
-3. Reading the `listDomains` resource
-4. Processing and displaying the results
+## Links
+
+- [PlainSignal](https://plainsignal.com)
+- [Privacy policy](https://app.plainsignal.com/privacy.html)
+- [Terms of service](https://app.plainsignal.com/tos.html)
+- [Issues](https://github.com/plainsignal/plainsignal-mcp/issues)
 
 ## License
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+[Apache License 2.0](LICENSE).

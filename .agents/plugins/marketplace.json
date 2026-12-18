@@ -1,0 +1,20 @@
+{
+  "name": "plainsignal",
+  "interface": {
+    "displayName": "PlainSignal"
+  },
+  "plugins": [
+    {
+      "name": "plainsignal",
+      "source": {
+        "source": "local",
+        "path": "./plugin/codex"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_USE"
+      },
+      "category": "Productivity"
+    }
+  ]
+}

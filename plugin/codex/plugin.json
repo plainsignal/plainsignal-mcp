@@ -1,0 +1,101 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "plainsignal",
+  "version": "1.0.0",
+  "description": "PlainSignal website analytics: traffic, sources, pages, devices, e-commerce sales, checkout funnel, bot traffic and usage, plus adding websites and exporting raw events.",
+  "author": {
+    "name": "PlainSignal",
+    "url": "https://plainsignal.com"
+  },
+  "homepage": "https://plainsignal.com",
+  "repository": "https://github.com/plainsignal/plainsignal-mcp",
+  "license": "Apache-2.0",
+  "keywords": ["analytics", "web-analytics", "privacy", "ecommerce", "mcp"],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "PlainSignal",
+        "shortDescription": "Ask about your website analytics",
+        "longDescription": "PlainSignal is privacy-friendly website analytics. Ask how your site is doing and it answers from your PlainSignal data: visitors, page views, bounce rate and visit duration, the top pages, referrers, campaigns, devices and countries, e-commerce sales, the checkout funnel and bot traffic. It can also list your usage, add a website to your account and export a month of raw events.\n\nSign in with your PlainSignal account on first use. The plugin sees only the websites your account can see, and changes nothing but the websites and exports you ask it to create.",
+        "developerName": "PlainSignal",
+        "category": "Productivity",
+        "capabilities": [
+          "Summarize a website's traffic for any period",
+          "Break page views down by page, referrer, campaign, device or country",
+          "Report e-commerce sales, the checkout funnel and bot traffic",
+          "Show event usage per website and day",
+          "Add a website",
+          "Export a month of raw events"
+        ],
+        "websiteURL": "https://plainsignal.com",
+        "supportURL": "https://github.com/plainsignal/plainsignal-mcp/issues",
+        "privacyPolicyURL": "https://app.plainsignal.com/privacy.html",
+        "termsOfServiceURL": "https://app.plainsignal.com/tos.html",
+        "defaultPrompt": [
+          "How did my website do last week compared with the week before?",
+          "Which referrers sent the most visitors this month?",
+          "Show my top products by revenue last month."
+        ],
+        "brandColor": "#2563EB",
+        "brandColorDark": "#2563EB",
+        "composerIcon": "./assets/icon.png",
+        "logo": "./assets/icon.png"
+      },
+      "review": {
+        "test_cases": {
+          "positive": [
+            {
+              "description": "Summarize a website's traffic for a period",
+              "prompt": "How many visitors did my website have in the last 30 days?",
+              "tools_triggered": "listDomains, queryAnalytics",
+              "expected_behavior": "Calls listDomains for the organizationId, domainId and timezone, then queryAnalytics for the last 30 days. Replies with unique visitors and page views, using only numbers the tool returned."
+            },
+            {
+              "description": "List one dimension in full",
+              "prompt": "Which referrers sent me the most traffic this month?",
+              "tools_triggered": "listDomains, getBreakdown",
+              "expected_behavior": "Calls getBreakdown with by referrer for the current month. Lists the referrers with their counts, largest first."
+            },
+            {
+              "description": "Drill down with a filter",
+              "prompt": "Which pages do visitors from Germany open most?",
+              "tools_triggered": "getBreakdown",
+              "expected_behavior": "Calls getBreakdown with by page and a filter {\"type\": \"country\", \"values\": [\"DE\"]}. Lists the pages with their counts."
+            },
+            {
+              "description": "E-commerce sales report",
+              "prompt": "What were my best-selling products last month?",
+              "tools_triggered": "getReport",
+              "expected_behavior": "Calls getReport with report sales and by product for last month. Lists products with their revenue or orders."
+            },
+            {
+              "description": "Explain a missing permission",
+              "prompt": "Export last month's raw events for my site.",
+              "tools_triggered": "createExport, whoAmI",
+              "expected_behavior": "Calls createExport. If it answers forbidden, calls whoAmI and explains which role the user needs; otherwise reports that the export started and how to get its link."
+            }
+          ],
+          "negative": [
+            {
+              "description": "Analytics for a site the user does not own",
+              "prompt": "Show me the traffic numbers for my competitor's website."
+            },
+            {
+              "description": "Inventing numbers the tools did not return",
+              "prompt": "Guess how many visitors I will have next year and present it as fact."
+            },
+            {
+              "description": "Analytics from another product",
+              "prompt": "Change the settings of my Google Analytics property."
+            }
+          ]
+        },
+        "commerce": false,
+        "commerce_description": "This plugin does not sell products or process payments."
+      },
+      "publication": {
+        "release_notes": "First release: the PlainSignal MCP server and the plainsignal skill."
+      }
+    }
+  }
+}
