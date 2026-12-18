@@ -1,0 +1,71 @@
+name: CI
+
+# Checks the plugins and the registry entry on every change, and publishes
+# server.json to the MCP Registry (https://registry.modelcontextprotocol.io)
+# when a v* tag is pushed.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+env:
+  # Verified with Sigstore before it runs; bump it deliberately.
+  MCP_PUBLISHER_VERSION: v1.8.37
+
+jobs:
+  plugins:
+    name: Plugins
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Check manifests, server URL, skill and licence
+        run: .github/scripts/check.sh
+
+  registry:
+    name: MCP Registry
+    needs: plugins
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      # GitHub's OIDC login grants the io.github.plainsignal/* namespace.
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+
+      - name: Download and verify mcp-publisher
+        run: |
+          set -euo pipefail
+          archive=mcp-publisher_linux_amd64.tar.gz
+          base="https://github.com/modelcontextprotocol/registry/releases/download/${MCP_PUBLISHER_VERSION}"
+          curl -fsSL -o "$archive" "$base/$archive"
+          curl -fsSL -o "$archive.sigstore.json" "$base/$archive.sigstore.json"
+          cosign verify-blob \
+            --bundle "$archive.sigstore.json" \
+            --certificate-identity "https://github.com/modelcontextprotocol/registry/.github/workflows/release.yml@refs/tags/${MCP_PUBLISHER_VERSION}" \
+            --certificate-oidc-issuer https://token.actions.githubusercontent.com \
+            "$archive"
+          tar xzf "$archive" mcp-publisher
+          rm -f "$archive" "$archive.sigstore.json"
+
+      - name: Take the version from the tag
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          jq --arg v "${GITHUB_REF_NAME#v}" '.version = $v' server.json > server.json.new
+          mv server.json.new server.json
+
+      - name: Validate server.json
+        run: ./mcp-publisher validate
+
+      - name: Publish
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          ./mcp-publisher login github-oidc
+          ./mcp-publisher publish

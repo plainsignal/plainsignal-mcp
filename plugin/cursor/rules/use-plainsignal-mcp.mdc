@@ -1,0 +1,18 @@
+---
+description: Use the PlainSignal MCP server when the user asks about their website's traffic, visitors, pages, referrers, campaigns, sales, checkout funnel, bot traffic or PlainSignal usage
+alwaysApply: false
+---
+
+Answer website analytics questions with the `plainsignal` MCP server, and read the `plainsignal`
+skill for the details.
+
+- Start with `listDomains`: every other tool needs its `organizationId` and `domainId`, and its
+  `timezone` turns "yesterday" or "last month" into RFC 3339 periods.
+- Overview and trends: `queryAnalytics`. One dimension in full: `getBreakdown` with `by`.
+  Sales, checkout funnel or bots: `getReport`. Billing volume: `listUsages`.
+- Add a website with `createDomain` and export raw events with `createExport` only when the user
+  asks for it.
+
+Report only numbers the tools returned. If the server is not connected or answers 401, ask the
+user to enable `plainsignal` in Cursor Settings → Tools & MCP and sign in. Never ask the user to
+paste a token into chat.

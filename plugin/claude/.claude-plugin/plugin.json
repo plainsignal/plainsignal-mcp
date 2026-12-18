@@ -1,0 +1,21 @@
+{
+  "name": "plainsignal",
+  "version": "1.0.0",
+  "description": "PlainSignal website analytics in Claude Code: traffic, sources, pages, devices, e-commerce sales, checkout funnel, bot traffic and usage, plus adding websites and exporting raw events.",
+  "author": {
+    "name": "PlainSignal",
+    "url": "https://plainsignal.com"
+  },
+  "icon": "./.claude-plugin/icon.png",
+  "homepage": "https://plainsignal.com",
+  "privacyPolicyUrl": "https://app.plainsignal.com/privacy.html",
+  "repository": "https://github.com/plainsignal/plainsignal-mcp",
+  "license": "Apache-2.0",
+  "keywords": ["analytics", "web-analytics", "privacy", "ecommerce", "mcp"],
+  "mcpServers": {
+    "plainsignal": {
+      "type": "http",
+      "url": "https://mcp.plainsignal.com/mcp"
+    }
+  }
+}

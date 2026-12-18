@@ -1,0 +1,11 @@
+{
+  "name": "plainsignal",
+  "version": "1.0.0",
+  "description": "PlainSignal website analytics in Gemini CLI: traffic, sources, pages, devices, e-commerce sales, checkout funnel, bot traffic and usage, plus adding websites and exporting raw events.",
+  "mcpServers": {
+    "plainsignal": {
+      "httpUrl": "https://mcp.plainsignal.com/mcp"
+    }
+  },
+  "contextFileName": "plugin/gemini/GEMINI.md"
+}
